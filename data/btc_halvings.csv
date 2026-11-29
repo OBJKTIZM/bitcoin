@@ -1,0 +1,6 @@
+height,timestamp_utc,block_reward_after_btc,block_hash,source,estimated
+210000,2012-11-28T15:24:38Z,25.0,000000000000048b95347e83192f69cf0366076336c639f9b7228e9ba171342e,mempool.space (hash confirmed by blockstream.info),no
+420000,2016-07-09T16:46:13Z,12.5,000000000000000002cce816c0ab2c5c269cb081896b7dcb34b8422d6b74ffa1,mempool.space (hash confirmed by blockstream.info),no
+630000,2020-05-11T19:23:43Z,6.25,000000000000000000024bead8df69990852c202db0e0097c1a12ea637d7e96d,mempool.space (hash confirmed by blockstream.info),no
+840000,2024-04-20T00:09:27Z,3.125,0000000000000000000320283a032748cef8227873ff4872689bf23f1cda83a5,mempool.space (hash confirmed by blockstream.info),no
+1050000,2028-04-15T07:07:51Z,1.5625,,ESTIMATE: tip 975473 + 74527 blocks x 603.3s (1-year avg); range 2028-04-10 to 2028-05-18,yes
