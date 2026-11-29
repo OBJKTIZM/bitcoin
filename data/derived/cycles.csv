@@ -1,0 +1,6 @@
+cycle,label,start_event,start_date,start_price,end_event,end_date,end_estimated,status,top_date,top_price,top_close,days_start_to_top,low_date,low_price,low_close,low_confirmed,days_top_to_low,days_low_to_next_halving,drawdown_pct,cycle_length_days
+0,Genesis → H1,Genesis,2009-01-03,,H1,2012-11-28,no,complete,2011-06-08,31.91,29.60,886,2011-11-17,1.99,2.25,yes,162,377,-93.8,1425
+1,H1 → H2,H1,2012-11-28,12.35,H2,2016-07-09,no,complete,2013-11-30,1163.00,1119.52,367,2015-01-14,152.40,171.41,yes,410,542,-86.9,1319
+2,H2 → H3,H2,2016-07-09,657.61,H3,2020-05-11,no,complete,2017-12-17,19891.99,19378.99,526,2018-12-15,3128.89,3183.00,yes,363,513,-84.3,1402
+3,H3 → H4,H3,2020-05-11,8572.40,H4,2024-04-20,no,complete,2021-11-10,69000.00,64912.20,548,2022-11-21,15460.00,15760.14,yes,376,516,-77.6,1440
+4,H4 → H5,H4,2024-04-20,64968.87,H5,2028-04-15,yes,in_progress,2025-10-06,126296.00,124720.09,534,2026-11-21,55106.00,60086.00,no,411,511,-56.4,1456

@@ -1,0 +1,61 @@
+{
+  "generated_from": "btc_daily.csv",
+  "last_price_date": "2026-11-29",
+  "live_cycle_status": {},
+  "last_close": 60512.04,
+  "config": {
+    "anchor_price_field": "intraday",
+    "top_search_days_after_start": 730,
+    "floor_ma_days": 200,
+    "floor_hold_days": 14,
+    "recovery_drawdown_pct": 20.0,
+    "meme_offset_days": 500,
+    "genesis_date": "2009-01-03",
+    "best_fit_cycles": [
+      2,
+      3,
+      4
+    ],
+    "best_fit_low_cycles": [
+      1,
+      2,
+      3
+    ]
+  },
+  "offsets": {
+    "meme_offset_days": 500,
+    "sell_best_fit_days": 534,
+    "sell_range_days": [
+      526,
+      548
+    ],
+    "sell_cycles_used": [
+      2,
+      3,
+      4
+    ],
+    "buy_best_fit_days": 516,
+    "buy_range_days": [
+      513,
+      542
+    ],
+    "buy_cycles_used": [
+      1,
+      2,
+      3
+    ],
+    "note": "Days measured from the halving to the intraday top, and from the intraday low to the next halving. Cycle 1's top (367 d) is excluded from the sell fit as an early outlier; it is still shown per cycle."
+  },
+  "projection_templates_days": {
+    "Floor_median": 108,
+    "Recovery_median": 85,
+    "cycles_used": "complete cycles 1-3"
+  },
+  "phase_names": {
+    "Bull": "Bull market",
+    "Bear": "Bear market",
+    "Floor": "Accumulation (meme-2)",
+    "Recovery": "Expansion (meme-2)",
+    "Runway": "Reaccumulation (meme-2)"
+  }
+}

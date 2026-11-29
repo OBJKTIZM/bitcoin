@@ -1,0 +1,19 @@
+{
+  "anchor_price_field": "intraday",
+  "top_search_days_after_start": 730,
+  "floor_ma_days": 200,
+  "floor_hold_days": 14,
+  "recovery_drawdown_pct": 20.0,
+  "meme_offset_days": 500,
+  "genesis_date": "2009-01-03",
+  "best_fit_cycles": [
+    2,
+    3,
+    4
+  ],
+  "best_fit_low_cycles": [
+    1,
+    2,
+    3
+  ]
+}
