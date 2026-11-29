@@ -983,7 +983,7 @@ export function renderChart(c: ChartCfg): ChartResult {
     `<g clip-path="url(#clip-${uid})">${txt.join('')}</g>` +
     outer.join('') +
     axis.join('') +
-    `<g class="hover" visibility="hidden" pointer-events="none"><line class="hx" y1="${plot.t}" y2="${plot.b}" stroke="${T.ink}" stroke-opacity="0.55" stroke-width="1"/><circle class="hd" r="${f1(dotR + 0.5)}" fill="${T.panel}" stroke="${T.ink}" stroke-width="1.75"/></g>` +
+    `<g class="hover" visibility="hidden" pointer-events="none"><line class="hx" y1="${plot.t}" y2="${plot.b}" stroke="${T.ink}" stroke-opacity="0.55" stroke-width="1"/><circle class="hd" r="${f1(dotR + 0.5)}" fill="${T.panel}" stroke="${T.ink}" stroke-width="1.75"/><g class="hl"></g></g>` +
     `</svg>`;
 
   return { svg, X, Y, plot, cfg: c };
