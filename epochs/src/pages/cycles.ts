@@ -1,6 +1,6 @@
 // Cycles page: stacked panels sharing one x scale. The panels come from
 // chart/panels.ts (halving → halving, or peak → peak).
-import { DATA, dayAt, todayUp } from '../data/load';
+import { DATA, dayAt } from '../data/load';
 import { getState, setState, type Settings } from '../state';
 import { renderChart, type ChartResult } from '../chart/render';
 import { fontSizeFor } from '../chart/scales';
@@ -66,8 +66,8 @@ export function mountCycles(root: HTMLElement): Page {
         const at = `calc(var(--side, 0px) + (100% - var(--side, 0px)) * ${(Number(f) / 100).toFixed(5)})`;
         return `<b class="hv${cls}" style="left: clamp(calc(var(--side, 0px) + 3.2em), ${at}, calc(100% - 3.2em))">${label}</b><span class="hvtick${cls}" aria-hidden="true" style="left: ${at}${tick ? `; background: ${tick}` : ''}"></span>`;
       };
-      // TODAY, in white, the same way, over the live cycle's "now" line; its tick is green or red like the line.
-      const today = s.todaylabel && p.cycles.some((c) => c.live) && inRow(DATA.lastDay) ? mark(DATA.lastDay, 'TODAY', ' now', todayUp() ? T.lineBull : T.lineBear) : '';
+      // TODAY, in white, the same way, over the live cycle's "now" line; its tick is white like the line.
+      const today = s.todaylabel && p.cycles.some((c) => c.live) && inRow(DATA.lastDay) ? mark(DATA.lastDay, 'TODAY', ' now', T.ink) : '';
       if (!s.hyear) return today;
       const ts = new Set<number>();
       for (const c of p.cycles) {
