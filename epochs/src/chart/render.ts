@@ -722,7 +722,8 @@ export function renderChart(c: ChartCfg): ChartResult {
       const y = Math.min(plot.b - r0 - 2, Math.max(plot.t + strip + r0, Y(cy.lowPrice)));
       const w = segsWidth([{ t: fmtPrice(cy.lowPrice), fill: T.ink, weight: 650 }], fs - 1);
       const below = y + r0 + fs * 0.95 <= plot.b - 1;
-      const lx = Math.min(plot.r - w - 2, Math.max(plot.l + 2, X(cy.lowDate) - w / 2));
+      // Matches where the low label goes: left of the dot, in the Bear zone.
+      const lx = Math.min(plot.r - w - 2, Math.max(plot.l + 2, X(cy.lowDate) - r0 - 3 - w));
       placed.push({ x: lx, y: below ? y + r0 : y - r0 - 3 - fs, w, h: fs });
     }
   }
@@ -767,8 +768,8 @@ export function renderChart(c: ChartCfg): ChartResult {
         const y = mk ? mk.y : Math.min(plot.b - r0 - 2, Math.max(plot.t + strip + r0, Y(bb.price)));
         if (!mk) fg.push(`<circle data-bestbuy="${bb.rank}" data-cycle="${cy.id}" data-date="${isoDate(bb.t)}" data-price="${bb.price}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r0)}" fill="${T.line}" stroke="${T.panel}" stroke-width="1.6"/>`);
         placed.push({ x: x - r0, y: y - r0, w: r0 * 2, h: r0 * 2 });
-        // The cycle low in green; the other best buys white.
-        const lab: Seg[] = [{ t: fmtPrice(bb.price), fill: bb.rank === 1 ? T.lineBull : T.ink, weight: bb.rank === 1 ? 700 : 650 }];
+        // The cycle low in red (it closes the Bear); the other best buys white.
+        const lab: Seg[] = [{ t: fmtPrice(bb.price), fill: bb.rank === 1 ? T.lineBear : T.ink, weight: bb.rank === 1 ? 700 : 650 }];
         const w = segsWidth(lab, fs - 1);
         const below = y + r0 + fs * 0.95 <= plot.b - 1;
         const cl = (v: number) => Math.min(plot.r - w - 2, Math.max(plot.l + 2, v));
@@ -776,8 +777,8 @@ export function renderChart(c: ChartCfg): ChartResult {
         // charts), beside it, then above it.
         const top = (yy: number) => yy - fs * 0.85;
         const cands = [
-          // the low: just right of the dot, a little below the line
-          ...(bb.rank === 1 ? [{ x: cl(x + r0 + 3), y: y + r0 + fs * 0.75 }] : []),
+          // the low: just left of the dot, inside the red Bear zone, a little below the line
+          ...(bb.rank === 1 ? [{ x: cl(x - r0 - 3 - w), y: y + r0 + fs * 0.75 }] : []),
           ...(below ? [{ x: cl(x - w / 2), y: y + r0 + fs * 0.85 }] : []),
           { x: cl(x + r0 + 3), y: y + fs * 0.3 },
           { x: cl(x - r0 - 3 - w), y: y + fs * 0.3 },
