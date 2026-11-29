@@ -1,15 +1,32 @@
 // Cycles page: stacked panels sharing one x scale. The panels come from
 // chart/panels.ts (halving → halving, or peak → peak).
-import { DATA, cycleAt, dayAt, todayUp } from '../data/load';
+import { DATA, dayAt, todayUp } from '../data/load';
 import { getState, setState, type Settings } from '../state';
 import { renderChart, type ChartResult } from '../chart/render';
 import { fontSizeFor } from '../chart/scales';
 import { rowSpecs, xLayout, type PanelSpec } from '../chart/panels';
 import { measure } from '../chart/labels';
-import { yearOf } from '../chart/format';
+import { yearOf, fmtPriceFull } from '../chart/format';
 import { T } from '../theme';
-import { dayTip, hideTip, showTip } from '../ui/tooltip';
+import { hideTip } from '../ui/tooltip';
 import type { Page } from '../main';
+
+// ---- hover label: each panel shows its own price and date beside the dot ------
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dLong = (t: number) => { const d = new Date(t * 86400000); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+/** A small two-line card (price, then date) beside the hover dot; flips left near the right edge. */
+function hoverLabel(r: { res: ChartResult }, tt: number, close: number, x: number, y: number): string {
+  const { r: R, t: top, b } = r.res.plot;
+  const fp = fmtPriceFull(close);
+  const fd = dLong(tt);
+  const w = Math.max(measure(fp, 13, 700), measure(fd, 10, 500)) + 16;
+  const h = 36;
+  const bx = x + 12 + w <= R - 2 ? x + 12 : x - 12 - w;
+  const by = Math.max(top + 2, Math.min(b - h - 2, y - h / 2));
+  return `<rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="7" fill="#0b0f17" fill-opacity="0.92" stroke="#ffffff" stroke-opacity="0.14"/>` +
+    `<text x="${bx + 8}" y="${by + 16}" font-size="13" font-weight="700" fill="${T.ink}">${fp}</text>` +
+    `<text x="${bx + 8}" y="${by + 29}" font-size="10" font-weight="500" fill="${T.ink2}">${fd}</text>`;
+}
 
 export function mountCycles(root: HTMLElement): Page {
   let results: { spec: PanelSpec; res: ChartResult; plotEl: HTMLElement }[] = [];
@@ -219,15 +236,20 @@ export function mountCycles(root: HTMLElement): Page {
       line.setAttribute('x2', x.toFixed(1));
       line.setAttribute('stroke-opacity', r === hit ? '0.6' : '0.28');
       const d = tt >= r.spec.from && tt <= r.spec.to ? dayAt(tt) : null;
+      const hl = g.querySelector('.hl');
       if (d) {
         dot.setAttribute('cx', x.toFixed(1));
         dot.setAttribute('cy', r.res.Y(d.close).toFixed(1));
         dot.setAttribute('visibility', 'inherit');
-      } else dot.setAttribute('visibility', 'hidden');
+        if (hl) hl.innerHTML = hoverLabel(r, tt, d.close, x, r.res.Y(d.close));
+      } else {
+        dot.setAttribute('visibility', 'hidden');
+        if (hl) hl.innerHTML = '';
+      }
       g.setAttribute('visibility', 'visible');
     }
-    const cyc = spec.cycles.find((c) => t >= c.start && t < c.end) ?? cycleAt(t) ?? (t <= spec.cycles[0].end ? spec.cycles[0] : null);
-    showTip(dayTip(t, { cycle: cyc, extra: spec.extraPhases }), ev.clientX, ev.clientY);
+    // Each panel labels its own price and date (above); no floating tooltip here.
+    hideTip();
   }
   function clearHover(): void {
     hideTip();
