@@ -124,7 +124,8 @@ Each Cycles row is labelled lightly, so the price line stays the focus:
 - **%:** a bold figure low in each zone, each phase's own move (**Phase %**): Bear top → low (low so far while it runs), Buy low → halving, Bull halving → top. A zone that has not started yet shows none.
 - **Halving:** a solid white line in the chart, named on the row's year line: "HALVING" breaks the dotted line right over it, with a short tick down to the chart (hidden while the row is minimized) (**Halving label**, needs Cycle years). A halving on a row's own edge (Halving rows) is not labelled: the years above the row name it.
 - **Price line:** thinner on the Cycles rows than on History.
-- **Tops and lows:** the line is drawn from daily closes, but each cycle's top and low are intraday prices, so a thin wick runs from that day's close to the dot (most visible on the 2026 low: it closed at $60,086 after trading down to $55,106). The live cycle's low label always shows; today's price label gives way to it when they crowd each other.
+- **Tops and lows:** the line is drawn from daily closes, but each cycle's top and low are intraday prices, so a thin wick runs from that day's close to the dot (most visible on the 2026 low: it closed at $60,086 after trading down to $55,106). The live cycle's low label always shows.
+- **Today:** the live cycle has a white line of round dots on today's date, a white dot on today's price, and the price itself (e.g. $60,177) in a small dark card near the top of the line. TODAY sits on the row's year line above, with a white tick.
 
 ## The current cycle: low taken as the bottom
 
@@ -170,7 +171,7 @@ The top bar holds the Cycles row switch (Bear → Bull, Halving, Next bull), the
 | `lowdays` | `1`, `0` (Low → halving: a thin dashed Buy-orange measuring line with end caps in the title-box row across the Buy zone, from each Bear low to the next halving, with the number of days in a black box in the middle, for example 516 DAYS) | `1` |
 | `phasedays` | `1`, `0` (Bear & Bull days: a dotted measuring line with its day count across each Bear, top to low, and each Bull, halving to top; the live row's Bear runs to today and its Bull to the projected peak) | `1` |
 | `rowyears` | `1`, `0` (Cycle years: the years each row runs, like 2011 – 2013, in a full-height black bar in a margin on the row's left, outside the chart; the live row ends at the projected peak's year) | `1` |
-| `todaylabel` | `1`, `0` (Today label: TODAY in small red capitals reading up the live row's red "today" line, just under the title boxes) | `1` |
+| `todaylabel` | `1`, `0` (Today label: TODAY on the live row's year line, over the white dotted "today" line) | `1` |
 | `ma` | `1`, `0` (200-day moving average line on every chart) | `0` |
 | `rp` | `1`, `0` (Realized price: gold on-chain average-cost line on every chart, shaded where price is below it) | `0` |
 | `quality` | `1`, `0` (dotted low-confidence data) | `1` |
