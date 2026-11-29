@@ -113,7 +113,7 @@ With **200-day avg** and **Next peak** both on, the 200-day average continues pa
 2. Each is rescaled in time and in log price to run from today's close to $250k on the projected peak date, and the median of the three is smoothed over 45 days. That is the simulated price path.
 3. The 200-day average is computed over the last 199 real closes followed by that path (`simulateMA` in `src/data/load.ts`).
 
-With the data to 2026-11-17 it gives about $214k on the peak date. The average does not reach $250k: it lags the price, and at past tops it sat 16% to 84% of the peak price. The tooltip shows the simulated value for any future day.
+With the data to 2026-11-17 it gives about $214k on the peak date. The average does not reach $250k: it lags the price, and at past tops it sat 16% to 84% of the peak price. The History page's tooltip shows the simulated value for any future day.
 
 ## Chart labels
 
@@ -140,7 +140,7 @@ Each row's year line (2021 ········ 2025) is also its minimize button. T
 
 ## Realized price
 
-**Realized price** (off by default) draws Bitcoin's realized price as a gold line on every chart: the average price at which every coin last moved on-chain, so roughly what the network paid for its coins on average. Wherever the close was under it, the gap between the two lines is shaded gold. The tooltip gives its value and how far price is above or below it.
+**Realized price** (off by default) draws Bitcoin's realized price as a gold line on every chart: the average price at which every coin last moved on-chain, so roughly what the network paid for its coins on average. Wherever the close was under it, the gap between the two lines is shaded gold. The History page's tooltip gives its value and how far price is above or below it.
 
 - **Data:** `../data/realized_price.csv`, from Coin Metrics' free community API, as price ÷ MVRV (the free tier has no realized cap itself; see `../data/sources.md`). Daily from 2010-07-18. Refresh with `python3 ../data/fetch_realized_price.py`.
 - **Scale:** with the line on, each row's price scale stretches down to keep the line in view, since in a Bull, and in the current cycle so far, it runs below every close.
@@ -185,6 +185,8 @@ The default Cycles view is bear → bull rows on a percent axis, with the Bull, 
 Examples: `?by=halving&x=days` (halving rows on the shared day axis), `?beartiers=crashes` (a line at every sharp Bear drop), `?clean=1`, `?view=history&range=2020-01-01_2024-06-30`.
 
 Clean mode hides the header, the settings and all text, and leaves the boxes, the price line, the top/low dots, the halving edges and any sell/buy lines. Tap anywhere or press Esc to leave it. The settings drawer can also export the clean Cycles page as a PNG at 1080×1350 or 1920×1080.
+
+Cycles page hover: one crosshair runs through all five charts at the same cycle day, and each chart shows a small card beside its dot with that day's close and date. The History and Overlay pages keep the full tooltip.
 
 History page controls: scroll or pinch to zoom, drag to pan, drag the range brush under the chart, double-click to reset. With the chart focused, the arrow keys pan, `+` and `-` zoom and `0` resets.
 
