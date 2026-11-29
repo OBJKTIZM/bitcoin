@@ -1,0 +1,324 @@
+/* Inter, bundled locally (latin subset only) so there is no font request to a CDN. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+:root {
+  --bg: #0a0e16;
+  --panel: #0f1521;
+  --raise: #151c2b;
+  --border: #1d2535;
+  --ink: #e9eef8;
+  --ink2: #a3afc4;
+  --ink3: #6b7790;
+  --accent: #f7931a;
+  --pad: 8px;
+  --gap: 4px;
+  --fs: 11px;
+  --font: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: dark;
+}
+@media (min-width: 720px) { :root { --pad: 14px; --gap: 6px; } }
+@media (min-width: 1700px) { :root { --pad: 22px; --gap: 8px; } }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h2, h3, p { margin: 0; }
+
+#app {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  /* The charts fill the screen; the toolbar (.top) sits under them. */
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  padding: calc(env(safe-area-inset-top) + 6px) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#page { grid-row: 1; min-height: 0; min-width: 0; }
+
+/* ---- toolbar (bottom of the screen) ------------------------------------ */
+.top {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: 'left rows tools';
+  align-items: center;
+  column-gap: 14px;
+  padding: 0 var(--pad);
+  min-height: 48px;
+}
+/* On History and Overlay the rows switch is replaced by a way back to Cycles. */
+.top .back { grid-area: rows; justify-self: center; display: none; color: var(--ink2); padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); font-weight: 550; font-size: 13px; line-height: 1.2; }
+.top .back:hover { color: var(--ink); }
+.top.no-rows .back { display: block; }
+.lg { display: inline-flex; align-items: center; gap: 5px; }
+.lg i { width: 10px; height: 10px; border-radius: 2.5px; display: inline-block; }
+.lg svg { display: block; margin-right: -3px; }
+.tools { grid-area: tools; justify-self: end; display: flex; gap: 4px; }
+.ltools { grid-area: left; justify-self: start; display: flex; }
+/* Rows switch, on the left of the top bar. */
+.rows { grid-area: rows; display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
+.rows button { color: var(--ink2); padding: 5px 10px; border-radius: 7px; font-weight: 550; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.rows button:hover { color: var(--ink); }
+.rows button.on { background: var(--raise); color: var(--ink); box-shadow: inset 0 0 0 1px #2a3550; }
+.top.no-rows .rows { display: none; }
+/* Log / linear price scale button: a small labelled icon. */
+.icon.yscale { width: auto; min-width: 40px; height: 30px; align-self: center; padding: 0 7px; line-height: 1; font-size: 10.5px; font-weight: 750; letter-spacing: 0.06em; color: var(--ink2); border: 1px solid var(--border); background: var(--panel); }
+.icon.yscale.lin { color: #8fb0ff; }
+.icon.yscale[hidden], .icon.memebtn[hidden] { display: none; }
+.icon.memebtn.on { color: #1a1205; background: var(--accent); }
+/* Meme layout: the older rows two to a line, the last (current) row full width. */
+.cycles.meme { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.cycles.meme .panel.wide { grid-column: 1 / -1; }
+.icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; color: var(--ink2); }
+.icon:hover { background: var(--raise); color: var(--ink); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #7aa7ff; outline-offset: 2px; }
+
+@media (max-width: 719px) {
+  .top { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'left rows tools'; column-gap: 8px; min-height: 0; padding-top: 5px; padding-bottom: 5px; }
+  .rows button { flex: 1 1 0; padding: 6px 4px; min-height: 32px; }
+}
+@media (min-width: 1700px) {
+  .top { min-height: 60px; }
+  .top .back, .rows button { font-size: 15px; padding: 7px 14px; }
+}
+
+/* ---- cycles page ------------------------------------------------------- */
+.page { height: 100%; padding: 0 var(--pad) var(--pad); }
+.cycles { display: grid; grid-template-rows: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap); row-gap: 1px; } /* rows close up: only the year line between charts */
+.cycles.shared-axis { grid-template-rows: repeat(var(--n), minmax(0, 1fr)) auto; padding-bottom: 3px; }
+.panel { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
+.ptitle { display: flex; align-items: baseline; gap: 8px; padding: 0 1px 2px; min-width: 0; white-space: nowrap; line-height: 1.25; }
+.ptitle h2 { font-size: calc(var(--fs) + 1px); font-weight: 650; letter-spacing: -0.005em; }
+.ptitle .yrs { color: var(--ink2); font-weight: 500; }
+.ptitle .live { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs); font-weight: 600; color: #8fd0ff; }
+.ptitle .live i { width: 6px; height: 6px; border-radius: 50%; background: #8fd0ff; box-shadow: 0 0 0 3px rgba(143, 208, 255, 0.18); }
+/* Cycle years above each row: start year left, end year right, a dotted line between. */
+/* It is also the row's minimize button: a chevron on the left, the whole line tappable. */
+.pyears { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; padding: 1px 0 4px var(--side, 0px); font-size: max(9px, calc(var(--fs) - 1px)); font-weight: 700; line-height: 1.2; letter-spacing: 0.02em; color: var(--ink); font-variant-numeric: tabular-nums; text-align: left; border-radius: 4px; }
+.pyears i { flex: 1; border-top: 1px dotted var(--ink3); opacity: 0.7; }
+.pyears .chev { display: none; } /* the year line still minimizes / opens its row on tap */
+.pyears:hover .chev { color: var(--ink); }
+.panel.min .pyears { color: var(--ink2); padding-bottom: 1px; }
+.panel.min .pyears .chev { transform: rotate(-90deg); }
+.panel.min { grid-template-rows: auto; }
+/* The halving's name on the year line: it breaks the dotted line over the halving,
+   and a short tick drops to the chart's solid halving line. */
+.pyears .hv { position: absolute; top: 50%; transform: translate(-50%, -62%); padding: 0 5px; background: var(--bg); color: var(--ink); font-size: max(8px, calc(var(--fs) - 2.5px)); font-weight: 700; letter-spacing: 0.12em; white-space: nowrap; line-height: 1; }
+.pyears .hvtick { position: absolute; bottom: 0; width: 1px; height: 30%; margin-left: -0.5px; background: var(--ink); opacity: 0.7; }
+.panel.min .pyears .hv, .panel.min .pyears .hvtick { display: none; }
+.pyears .hv.now { color: var(--ink); }
+.pyears .hvtick.now { opacity: 1; }
+/* Phones: a taller tap target for the year line. */
+@media (max-width: 719px) { .pyears { min-height: 24px; padding: 2px 0 5px var(--side, 0px); } .panel.min .pyears { padding-bottom: 2px; } }
+.ptitle .stats { margin-left: auto; color: var(--ink2); font-size: var(--fs); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.plot { position: relative; min-height: 0; min-width: 0; overflow: hidden; touch-action: pan-y; cursor: crosshair; }
+.plot svg { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.xaxis { position: relative; height: calc(var(--fs) + 7px); }
+.xaxis svg { position: absolute; left: 0; top: 0; display: block; }
+svg text { font-variant-numeric: tabular-nums; }
+
+/* Landscape phones and other very short screens: let the page scroll. */
+@media (max-height: 479px) {
+  .cycles, .cycles.shared-axis { overflow-y: auto; --rowh: 132px; }
+}
+
+/* ---- clean mode -------------------------------------------------------- */
+body.clean .top, body.clean .ptitle, body.clean .pyears, body.clean .xaxis, body.clean .drawer, body.clean .hbar, body.clean .obar { display: none; }
+body.clean #app { grid-template-rows: minmax(0, 1fr); }
+body.clean .page { padding: var(--pad); }
+body.clean .panel, .panel.notitle { grid-template-rows: minmax(0, 1fr); }
+body.clean .cycles.shared-axis { grid-template-rows: repeat(var(--n), minmax(0, 1fr)); }
+body.clean .plot { cursor: default; }
+
+/* ---- tooltip ----------------------------------------------------------- */
+.tip {
+  position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; opacity: 0; transition: opacity 0.08s;
+  background: rgba(13, 18, 29, 0.96); border: 1px solid #2a3449; border-radius: 9px; padding: 8px 10px; min-width: 150px; max-width: 280px;
+  font-size: 12px; line-height: 1.35; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); font-variant-numeric: tabular-nums;
+}
+.tip.on { opacity: 1; }
+.tip-date { font-weight: 650; font-size: 13px; }
+.tip-sub { color: var(--ink2); margin-bottom: 5px; }
+.tip dl { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 1px; margin: 0 0 5px; }
+.tip dt { color: var(--ink2); }
+.tip dd { margin: 0; text-align: right; font-weight: 600; }
+.tip-phase { display: flex; align-items: center; gap: 6px; font-weight: 600; text-transform: none; }
+.tip-phase i { width: 9px; height: 9px; border-radius: 2px; }
+.tip-mark { color: var(--ink); margin-top: 4px; }
+.tip-note { color: var(--ink3); margin-top: 3px; }
+
+/* ---- settings panel ---------------------------------------------------- */
+/* The panel never covers the chart: on a wide screen the app narrows beside it,
+   on a phone the charts move into the top half and scroll there. */
+:root { --panel-w: 360px; --sheet-h: 50dvh; }
+.drawer { position: fixed; z-index: 20; pointer-events: none; }
+.drawer .sheet {
+  position: fixed; top: 0; right: 0; bottom: 0; width: var(--panel-w); background: #0d1320; border-left: 1px solid var(--border);
+  transform: translateX(102%); transition: transform 0.2s ease; display: grid; grid-template-rows: auto minmax(0, 1fr);
+}
+.drawer.open .sheet { transform: none; pointer-events: auto; }
+body.panel-open #app { padding-right: calc(var(--panel-w) + env(safe-area-inset-right)); }
+.sheet > header { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 14px; border-bottom: 1px solid var(--border); }
+.sheet > header h2 { font-size: 14px; font-weight: 650; margin-right: auto; }
+.sheet > header .icon { width: 40px; height: 40px; }
+.sheet > header .txt { color: var(--ink2); font-size: 13px; font-weight: 550; padding: 0 10px; min-height: 36px; border-radius: 8px; }
+.sheet > header .txt:hover { color: var(--ink); background: var(--raise); }
+.sheet .body { overflow-y: auto; padding: 8px 12px 12px; overscroll-behavior: contain; display: grid; gap: 8px; align-content: start; }
+.sheet .ctl { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 8px; }
+.sheet .lbl { font-size: 11.5px; font-weight: 600; color: var(--ink3); line-height: 1.2; }
+.seg { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
+.seg button { flex: 1 1 0; min-width: 0; padding: 0 4px; border-radius: 7px; color: var(--ink2); font-size: 12.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 36px; }
+.seg button:hover { color: var(--ink); }
+.seg button.on { background: #24304a; color: #fff; box-shadow: inset 0 0 0 1px #3a4a6e; }
+.pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.pill { min-height: 36px; padding: 0 8px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel); color: var(--ink2); font-size: 12.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
+.pill::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #4a5672; }
+.pill:hover { color: var(--ink); }
+.pill[aria-checked='true'] { background: #1d2c4a; border-color: #3f5f9e; color: #fff; }
+.pill[aria-checked='true']::before { background: #6c9bff; border-color: #6c9bff; }
+.pill.dim, .seg.dim { opacity: 0.4; }
+.more { border-top: 1px solid var(--border); padding-top: 2px; }
+.more > summary { list-style: none; cursor: pointer; min-height: 36px; display: flex; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::before { content: '▸'; display: inline-block; width: 16px; color: var(--ink3); transition: transform 0.15s; }
+.more[open] > summary::before { transform: rotate(90deg); }
+.more .changed { color: #8fb0ff; font-weight: 500; }
+.more > .ctl { margin-top: 8px; }
+.actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; border-top: 1px solid var(--border); padding-top: 8px; }
+.btn { padding: 0 4px; border-radius: 9px; background: var(--raise); border: 1px solid #2a3449; font-weight: 550; font-size: 12.5px; min-height: 36px; white-space: nowrap; }
+.btn:hover { background: #1b2436; }
+.btn.primary { background: #3f73d8; border-color: #3f73d8; color: #fff; }
+.more > summary:focus:not(:focus-visible) { outline: none; }
+.more > summary:focus-visible { outline: 2px solid #7aa7ff; outline-offset: 2px; border-radius: 6px; }
+/* The Extras label is only shown on wider screens; on a phone the pills run full width as before. */
+.ctl.extras { grid-template-columns: minmax(0, 1fr); }
+.ctl.extras > .lbl { display: none; }
+
+/* Tablet and desktop: a settings list rather than a form. Each group has a
+   small heading above it and gets the panel's full width, toggles sit in two
+   left-aligned columns so every name fits, and the action buttons stay pinned
+   to the bottom of the panel. */
+@media (min-width: 720px) {
+  .sheet > header { padding: 8px 8px 8px 18px; min-height: 52px; }
+  .sheet > header h2 { font-size: 15px; }
+  .sheet .body { display: flex; flex-direction: column; padding: 14px 18px 0; gap: 18px; }
+  .sheet .ctl, .ctl.extras { grid-template-columns: minmax(0, 1fr); gap: 7px; align-items: start; }
+  .sheet .lbl, .ctl.extras > .lbl, .more > summary { display: block; font-size: 10.5px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
+  .seg button { min-height: 34px; font-size: 13px; padding: 0 6px; }
+  .pills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .pill { justify-content: flex-start; padding: 0 11px; min-height: 36px; font-size: 13px; gap: 9px; text-align: left; }
+  .pill.dim { opacity: 0.38; }
+  .more { border-top: 1px solid var(--border); padding-top: 12px; }
+  .more > summary { display: flex; align-items: center; min-height: 28px; gap: 6px; color: var(--ink2); }
+  .more > summary:hover { color: var(--ink); }
+  .more > summary::before { content: none; }
+  .more > summary::after { content: ''; width: 6px; height: 6px; margin-left: auto; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
+  .more[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+  .more .changed { text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+  .more > .ctl { margin-top: 18px; }
+  .more > summary + .ctl { margin-top: 12px; }
+  .more[open] { padding-bottom: 4px; }
+  .actions { position: sticky; bottom: 0; margin: auto -18px 0; padding: 12px 18px 14px; background: #0d1320; border-top: 1px solid var(--border); grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 6px; z-index: 1; }
+  .btn { font-size: 13px; min-height: 36px; }
+}
+
+/* Phone: a bottom sheet over the lower half; the charts take the top half and scroll. */
+@media (max-width: 719px) {
+  .drawer .sheet { top: auto; left: 0; width: 100%; height: var(--sheet-h); border-left: 0; border-top: 1px solid var(--border); border-radius: 14px 14px 0 0; transform: translateY(102%); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.35); }
+  body.panel-open #app { padding-right: env(safe-area-inset-right); height: calc(100dvh - var(--sheet-h)); }
+  body.panel-open .cycles, body.panel-open .cycles.shared-axis { overflow-y: auto; --rowh: 118px; padding-bottom: 6px; }
+  .sheet .ctl { grid-template-columns: 50px minmax(0, 1fr); }
+}
+/* Large screens: a little wider and larger, to match the chart text. */
+@media (min-width: 1700px) {
+  :root { --panel-w: 400px; }
+  .seg button, .pill, .btn { font-size: 14px; min-height: 40px; }
+  .sheet .lbl, .ctl.extras > .lbl, .more > summary { font-size: 11px; }
+}
+
+.toast { position: fixed; left: 50%; bottom: calc(64px + env(safe-area-inset-bottom)); transform: translate(-50%, 8px); background: rgba(13, 18, 29, 0.95); border: 1px solid #2a3449; color: var(--ink2); padding: 7px 12px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 40; white-space: nowrap; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- history + overlay pages ------------------------------------------- */
+.history, .overlay { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--gap); }
+.overlay { grid-template-rows: auto minmax(0, 1fr); }
+.hbar, .obar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 1px 0 2px; }
+.hbar::-webkit-scrollbar, .obar::-webkit-scrollbar { display: none; }
+.chip { flex: none; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--ink2); font-size: 12px; font-weight: 550; white-space: nowrap; min-height: 28px; }
+.chip:hover { color: var(--ink); border-color: #2f3b55; }
+.chip.on { background: #24304a; color: #fff; border-color: #3a4a6e; }
+.hbar .hint, .obar .hint { margin-left: auto; color: var(--ink3); font-size: 12px; white-space: nowrap; padding-left: 10px; }
+.hplot { touch-action: none; cursor: crosshair; border-radius: 5px; }
+.hplot .svg { position: absolute; inset: 0; pointer-events: none; }
+.hplot .catch { position: absolute; left: 0; top: 0; bottom: 0; touch-action: none; }
+.hplot.grab { cursor: grabbing; }
+.hbrush { position: relative; height: 46px; touch-action: none; }
+.hbrush svg { position: absolute; left: 0; top: 0; display: block; }
+@media (min-width: 1700px) { .chip { font-size: 14px; padding: 7px 14px; } .hbar .hint, .obar .hint { font-size: 14px; } .hbrush { height: 60px; } }
+@media (max-width: 719px) { .hbar .hint { display: none; } }
+
+.obar .lg { flex: none; color: var(--ink2); font-size: 12px; white-space: nowrap; margin-right: 8px; }
+.obar .lg svg { margin-right: 1px; }
+.overlay .plot { touch-action: none; }
+.tip dl.ov dt { display: flex; align-items: center; gap: 6px; }
+.tip dl.ov dt i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.tip dl.ov small { color: var(--ink2); font-weight: 400; margin-left: 4px; }
+@media (min-width: 1700px) { .obar .lg { font-size: 14px; } .tip { font-size: 14px; max-width: 340px; } .tip-date { font-size: 15px; } }
+@media (max-width: 719px) { .obar .hint { display: none; } }
+
+.tip small.tip-pct { color: var(--ink2); font-weight: 400; margin-left: 4px; }
+
+/* Live price chip (src/ui/live.ts) */
+.live{display:flex;align-items:center;gap:7px;height:30px;align-self:center;margin-right:4px;padding:0 10px 0 9px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--ink3);font:550 12px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.live:hover{background:var(--raise)}
+.live:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.live .p{color:var(--ink);font-weight:650;font-size:12.5px}
+.live .dot{width:6px;height:6px;border-radius:50%;background:var(--ink3);flex:none}
+.live[data-s=live] .dot{background:#3fb950}
+.live svg{flex:none}
+.live.spin svg{animation:live-spin .8s linear infinite}
+@keyframes live-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.live.spin svg{animation:none}}
+@media (max-width:719px){
+  .live{position:fixed;z-index:30;left:0;right:0;bottom:0;margin:0;justify-content:center;border:0;border-radius:0;background:var(--bg);height:calc(28px + env(safe-area-inset-bottom));padding:0 12px env(safe-area-inset-bottom)}
+  body.has-live:not(.panel-open):not(.clean) #app{height:calc(100dvh - 28px - env(safe-area-inset-bottom));padding-bottom:0}
+  body.panel-open .live{display:none}
+}
+body.clean .live{display:none}
+
+/* Ruler year line (setting "ruler"): a baseline along the bottom of the year line,
+   a short tick at each month and a longer one each January, all below the text.
+   The years, HALVING and TODAY sit on the background colour over it. */
+.pyears.ruled i { visibility: hidden; }
+.pyears.ruled > span:not(.ruler):not(.hvtick), .pyears.ruled .chev { position: relative; z-index: 1; }
+.pyears .hvtick { z-index: 1; }
+.pyears .ruler { position: absolute; left: var(--side, 0px); right: 0; bottom: 0; height: 6px; border-bottom: 1px solid var(--ink3); opacity: 0.75; pointer-events: none; }
+.pyears .ruler span { position: absolute; bottom: 0; width: 1px; margin-left: -0.5px; height: 3px; background: var(--ink3); }
+.pyears .ruler span.y { height: 6px; background: var(--ink2); }
+.pyears .hv { z-index: 1; }
+.panel.min .pyears .ruler { display: none; }
+.panel.min .pyears.ruled i { visibility: visible; }
+
+/* Halving marks on the year line: Bitcoin orange, matching the glowing halving line. */
+.pyears .hv:not(.now) { color: #f7931a; }
+.pyears .hvtick:not(.now) { background: #f7931a; opacity: 1; }
+
+/* "HALVING" after the row's end years in Halving mode, orange like the halving marks. */
+.pyears .hvw { font-style: normal; color: #f7931a; font-size: 0.82em; font-weight: 700; letter-spacing: 0.1em; margin-left: 0.3em; }
+.panel.min .pyears .hvw { opacity: 0.7; }
+.pyears .hvw.hvw0 { margin-left: 0; margin-right: 0.3em; }
