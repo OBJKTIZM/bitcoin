@@ -3,10 +3,10 @@
 // It returns an SVG string drawn at real pixel size (no viewBox scaling), so
 // text stays at its set size and lines stay crisp at any devicePixelRatio.
 import { scaleLinear, scaleLog } from 'd3-scale';
-import { DATA, LOW_CONFIDENCE, PHASE_LABEL, PROJECTED_PEAK, maAt, rpAt, simulateMA, bearCrashes, bearTiers, bestBuys, phasesFor, liveMode, type Cycle, type Phase, todayUp, ma50At } from '../data/load';
+import { DATA, LOW_CONFIDENCE, PHASE_LABEL, PROJECTED_PEAK, maAt, rpAt, simulateMA, bearCrashes, bearTiers, bestBuys, phasesFor, liveMode, type Cycle, type Phase, ma50At } from '../data/load';
 import type { Settings } from '../state';
 import { T, rgba, rampAt, RAMP_SPAN, GREEN_FLAT, GREEN_RAMP } from '../theme';
-import { fmtMonthYear, fmtPrice, fmtTick, isoDate } from './format';
+import { fmtMonthYear, fmtPrice, fmtPriceFull, fmtTick, isoDate } from './format';
 import { monthMarks } from './scales';
 import { projectedPeakDay } from './panels';
 import { measure, placeBest, type Rect, type Seg, segsWidth } from './labels';
@@ -655,31 +655,33 @@ export function renderChart(c: ChartCfg): ChartResult {
   if (live && inView(DATA.lastDay) && DATA.lastDay <= c.priceTo) {
     const x = X(DATA.lastDay);
     const y = Y(DATA.lastClose);
-    // Red line on a wider dark line, like the halving lines.
-    mid.push(`<line data-now-back x1="${f1(x)}" x2="${f1(x)}" y1="${plot.t}" y2="${plot.b}" stroke="${T.bearEnd}" stroke-width="5" opacity="0.9"/>`);
-    // The today line is green when the price is up on the day before, red when it is down.
-    const nowCol = todayUp() ? T.lineBull : T.lineBear;
-    mid.push(`<line data-now="${isoDate(DATA.lastDay)}" data-up="${todayUp()}" x1="${f1(x)}" x2="${f1(x)}" y1="${plot.t}" y2="${plot.b}" stroke="${nowCol}" stroke-width="${lw}"/>`);
+    // Today: a white line of round dots from top to bottom, and a white dot on the price.
+    mid.push(`<line data-now="${isoDate(DATA.lastDay)}" x1="${f1(x)}" x2="${f1(x)}" y1="${plot.t}" y2="${plot.b}" stroke="${T.ink}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 4.5"/>`);
     vlines.push(x);
-    // Same size as the best-buy dots, in the brighter "today" red.
-    fg.push(`<circle data-nowdot="${DATA.lastClose}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(dotR)}" fill="${T.line}" stroke="${T.panel}" stroke-width="1.5"/>`);
+    fg.push(`<circle data-nowdot="${DATA.lastClose}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(dotR + 0.5)}" fill="${T.ink}" stroke="${T.panel}" stroke-width="1.5"/>`);
     placed.push({ x: x - dotR - 2, y: y - dotR - 2, w: dotR * 2 + 4, h: dotR * 2 + 4 }); // keep labels off today's dot
     // TODAY sits on the row's year line above (pages/cycles.ts), like HALVING.
-    // Without the year lines it is drawn here instead: small red capitals reading
+    // Without the year lines it is drawn here instead: small white capitals reading
     // upward beside the top of the line, just under the title boxes.
-    if (s.todaylabel && !hist && !clean) {
+    if (s.todaylabel && !hist && !clean && !s.rowyears) {
       const fsm = Math.max(9, fs - 2);
       const tw = measure('TODAY', fsm, 700);
       const ty = plot.t + strip + 8 + tw;
-      if (!s.rowyears) txt.push(`<text data-today="${isoDate(DATA.lastDay)}" transform="translate(${f1(x - 4)},${f1(ty)}) rotate(-90)" font-size="${fsm}" font-weight="700" letter-spacing="0.06em" fill="${T.ink}" stroke="${T.panel}" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke">TODAY</text>`);
-      if (!s.rowyears) placed.push({ x: x - 4 - fsm, y: ty - tw, w: fsm + 2, h: tw });
-      // Today's price, reading upward on the right of the line, near its top.
-      const pt = fmtPrice(DATA.lastClose);
-      const pw = measure(pt, fsm, 700);
-      const py = plot.t + strip + 8 + pw;
-      const px = x + 4 + fsm * 0.74;
-      txt.push(`<text data-todayprice="${DATA.lastClose}" transform="translate(${f1(px)},${f1(py)}) rotate(-90)" font-size="${fsm}" font-weight="700" letter-spacing="0.02em" fill="${nowCol}" stroke="${T.panel}" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke">${pt}</text>`);
-      placed.push({ x: x + 2, y: py - pw, w: fsm + 2, h: pw });
+      txt.push(`<text data-today="${isoDate(DATA.lastDay)}" transform="translate(${f1(x - 4)},${f1(ty)}) rotate(-90)" font-size="${fsm}" font-weight="700" letter-spacing="0.06em" fill="${T.ink}" stroke="${T.panel}" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke">TODAY</text>`);
+      placed.push({ x: x - 4 - fsm, y: ty - tw, w: fsm + 2, h: tw });
+    }
+    // Today's price: a small dark card near the top of the line on Cycles (under
+    // the dot on History), right of the line, or left of it near the right edge.
+    if (!clean) {
+      const pt = fmtPriceFull(DATA.lastClose);
+      const w = measure(pt, fs, 750) + 16;
+      const h = fs + 12;
+      const bx = x + 8 + w <= plot.r - 4 ? x + 8 : x - 8 - w;
+      // On History the top holds the halving labels, so the card goes just under today's dot.
+      const by = hist ? Math.min(plot.b - h - 4, y + dotR + 8) : plot.t + strip + 6;
+      txt.push(`<rect data-todayprice="${DATA.lastClose}" x="${f1(bx)}" y="${f1(by)}" width="${f1(w)}" height="${f1(h)}" rx="7" fill="#0b0f17" fill-opacity="0.92" stroke="${T.ink}" stroke-opacity="0.22"/>` +
+        `<text x="${f1(bx + 8)}" y="${f1(by + h / 2 + fs * 0.36)}" font-size="${fs}" font-weight="750" fill="${T.ink}">${pt}</text>`);
+      placed.push({ x: bx, y: by, w, h });
     }
   }
 
@@ -713,8 +715,7 @@ export function renderChart(c: ChartCfg): ChartResult {
 
   // ---- "now" label (after top/low, so those keep their spots) ------------
   // The live cycle's low label (drawn with the best buys below) is reserved first:
-  // when the two crowd each other, today's price label is the one dropped (it is
-  // in the tooltip anyway).
+  // it keeps its spot when other labels are placed.
   if (!hist && !clean) {
     for (const cy of c.cycles) {
       if (!cy.live || !inView(cy.lowDate) || !inClip(cy.lowDate)) continue;
@@ -727,25 +728,6 @@ export function renderChart(c: ChartCfg): ChartResult {
       placed.push({ x: lx, y: below ? y + r0 : y - r0 - 3 - fs, w, h: fs });
     }
   }
-  if (live && inView(DATA.lastDay) && DATA.lastDay <= c.priceTo) {
-    const x = X(DATA.lastDay);
-    const y = Y(DATA.lastClose);
-    // With the TODAY label on, today's price is written up the line beside it instead.
-    if (!clean && !(s.todaylabel && !hist)) {
-      // Today's close sits by the red dot.
-      const price: Seg[] = [{ t: fmtPrice(DATA.lastClose), fill: T.ink, weight: 650 }];
-      const fsN = fs - 1; // the plain price matches the other price dots
-      const variants = [price];
-      const got = placeBest(variants, fsN, (w, h) => [
-        { x: x + dotR + 3, y: y - h / 2, w, h },
-        { x: x + dotR + 3, y: y - h - 4, w, h },
-        { x: x + dotR + 3, y: y + 5, w, h },
-        { x: x - dotR - 5 - w, y: y - h - 6, w, h },
-      ], scoreOpts);
-      if (got && got.score < 100) { placed.push(got.rect); txt.push(text(got.rect.x, got.rect.y + fsN * 0.85, got.segs, fsN)); }
-    }
-  }
-
   // ---- five best buys: numbered dots on the deepest crash-troughs in each Buy zone ----
   if (!hist && !clean) {
     const r0 = dotR;
