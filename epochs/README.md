@@ -187,7 +187,7 @@ Examples: `?by=halving&x=days` (halving rows on the shared day axis), `?beartier
 
 Clean mode hides the header, the settings and all text, and leaves the boxes, the price line, the top/low dots, the halving edges and any sell/buy lines. Tap anywhere or press Esc to leave it. The settings drawer can also export the clean Cycles page as a PNG at 1080×1350 or 1920×1080.
 
-Cycles page hover: one crosshair runs through all five charts at the same cycle day, and each chart shows a small card beside its dot with that day's close and date. The History and Overlay pages keep the full tooltip.
+Cycles page hover: one crosshair runs through all five charts at the same cycle day, and each row splits its readout three ways: the date in small grey text on the row's year line, the day count riding in the days bar of the section under the crosshair (DAY 213 in place of 377 DAYS), and the close in a small dark box centred above the dot. Click a chart (or tap, on a phone) to hide the readouts; click again to bring them back. On a phone, drag to move the crosshair. The History and Overlay pages keep the full tooltip.
 
 History page controls: scroll or pinch to zoom, drag to pan, drag the range brush under the chart, double-click to reset. With the chart focused, the arrow keys pan, `+` and `-` zoom and `0` resets.
 
