@@ -54,7 +54,11 @@ export interface ChartResult {
   Y: (p: number) => number;
   plot: { l: number; r: number; t: number; b: number };
   cfg: ChartCfg;
+  /** The day-count spans along the top of a Cycles panel, so the hover can swap one for a moving DAY n. */
+  spans: DaySpan[];
 }
+
+export interface DaySpan { key: string; t0: number; t1: number; xa: number; xb: number; y: number; ink: string; fsd: number }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const f1 = (n: number) => (Math.round(n * 10) / 10).toString();
@@ -112,6 +116,7 @@ export function renderChart(c: ChartCfg): ChartResult {
   const fg: string[] = [];
   const txt: string[] = [];
   const placed: Rect[] = [];
+  const spans: DaySpan[] = [];
   const vlines: number[] = [];
   /** Green ramp (s.greens): fill for the slice of phase p from day a to day b, a
    *  left-to-right gradient over that slice's part of the ramp. Null for phases
@@ -814,12 +819,14 @@ export function renderChart(c: ChartCfg): ChartResult {
       const xm = (xa + xb) / 2;
       const st = `stroke="${ink}" stroke-opacity="0.55" stroke-width="0.75"`;
       const tk = `stroke="${ink}" stroke-opacity="0.75" stroke-width="0.75"`;
-      fg.push(`<g ${attr}="${days}" data-from="${isoDate(t0)}" data-to="${isoDate(t1)}">` +
+      const key = `${attr.slice(5)}-${isoDate(t0)}`;
+      spans.push({ key, t0, t1, xa, xb, y, ink, fsd });
+      fg.push(`<g ${attr}="${days}" data-span="${key}" data-from="${isoDate(t0)}" data-to="${isoDate(t1)}">` +
         `<line x1="${f1(xa)}" x2="${f1(xm - gap / 2)}" y1="${f1(y)}" y2="${f1(y)}" ${st}/>` +
         `<line x1="${f1(xm + gap / 2)}" x2="${f1(xb)}" y1="${f1(y)}" y2="${f1(y)}" ${st}/>` +
         `<line x1="${f1(xa)}" x2="${f1(xa)}" y1="${f1(y - cap)}" y2="${f1(y + cap)}" ${tk}/>` +
         `<line x1="${f1(xb)}" x2="${f1(xb)}" y1="${f1(y - cap)}" y2="${f1(y + cap)}" ${tk}/></g>`);
-      txt.push(`<text x="${f1(xm)}" y="${f1(y)}" text-anchor="middle" dy="0.35em" font-size="${fsd}" font-weight="600" fill="${ink}">${esc(label)}</text>`);
+      txt.push(`<text data-span="${key}" x="${f1(xm)}" y="${f1(y)}" text-anchor="middle" dy="0.35em" font-size="${fsd}" font-weight="600" fill="${ink}">${esc(label)}</text>`);
       placed.push({ x: xa, y: y - fsd / 2 - 1, w: xb - xa, h: fsd + 2 });
     };
     for (const bd of bands) {
@@ -968,7 +975,7 @@ export function renderChart(c: ChartCfg): ChartResult {
     `<g class="hover" visibility="hidden" pointer-events="none"><line class="hx" y1="${plot.t}" y2="${plot.b}" stroke="${T.ink}" stroke-opacity="0.55" stroke-width="1"/><circle class="hd" r="${f1(dotR + 0.5)}" fill="${T.panel}" stroke="${T.ink}" stroke-width="1.75"/><g class="hl"></g></g>` +
     `</svg>`;
 
-  return { svg, X, Y, plot, cfg: c };
+  return { svg, X, Y, plot, cfg: c, spans };
 }
 
 /** SVG text with a dark halo so it stays readable over bands and lines. */
